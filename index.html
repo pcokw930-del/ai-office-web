@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI 오피스 · 피클 × 메타 뮤즈</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --user-bg: #fff8db;
+    --user-border: #fde68a;
+    --muse-bg: #f3e8ff;
+    --muse-border: #e9d5ff;
+    --pickle-bg: #ecfdf5;
+    --pickle-border: #a7f3d0;
+    --accent: #111827;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .brand-badge {
+    background: #111827;
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 7px;
+    border-radius: 8px;
+  }
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    gap: 16px;
+  }
+  .tab {
+    border: none;
+    background: none;
+    padding: 11px 4px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+  .login-gate {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    text-align: center;
+  }
+  .login-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  }
+  .feed {
+    flex: 1;
+    padding: 16px 14px 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .status-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .msg-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bubble-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 86%;
+  }
+  .bubble-row.me { align-self: flex-end; align-items: flex-end; }
+  .bubble-row.muse, .bubble-row.pickle { align-self: flex-start; align-items: flex-start; }
+  .sender {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .turn-pill {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-weight: 700;
+  }
+  .bubble {
+    padding: 10px 13px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border: 1px solid transparent;
+  }
+  .me .bubble { background: var(--user-bg); border-color: var(--user-border); border-bottom-right-radius: 4px; }
+  .muse .bubble { background: var(--muse-bg); border-color: var(--muse-border); border-bottom-left-radius: 4px; }
+  .pickle .bubble { background: var(--pickle-bg); border-color: var(--pickle-border); border-bottom-left-radius: 4px; }
+  .time {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .relay-chip {
+    align-self: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    margin: 2px 0;
+  }
+  .composer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .composer-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill-btn.active {
+    background: #111827;
+    color: #fff;
+    border-color: #111827;
+  }
+  .turn-pills {
+    display: flex;
+    gap: 4px;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  textarea {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: none;
+    height: 44px;
+  }
+  .send-btn {
+    background: #111827;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 0 16px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .hidden { display: none !important; }
+  .toolbar-row {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-badge">AI</span>
+      <span>AI 오피스</span>
+    </div>
+    <div class="user-pill" id="user-pill">
+      <span id="user-email"></span>
+      <button class="btn-sm hidden" id="btn-logout">로그아웃</button>
+    </div>
+  </div>
+
+  <div class="tabs hidden" id="tabs">
+    <button class="tab active" data-tab="directive">📋 비서실 지시</button>
+    <button class="tab" data-tab="room">💬 에이전트 채팅방</button>
+  </div>
+
+  <div class="login-gate" id="login-gate">
+    <div class="login-card">
+      <h2 style="margin:0 0 8px;font-size:19px;">AI 비서실 로그인</h2>
+      <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">허용된 Google 계정으로 로그인하면 피클 × 메타 뮤즈 회의실을 사용할 수 있어요.</p>
+      <div id="g_id_signin" style="display:flex;justify-content:center;"></div>
+      <div id="login-err" style="margin-top:12px;font-size:12px;color:#dc2626;"></div>
+    </div>
+  </div>
+
+  <div class="feed hidden" id="feed-wrap">
+    <div class="status-strip">
+      <span id="sync-status">마지막 확인: 대기 중</span>
+      <span id="meeting-status"></span>
+    </div>
+    <div class="toolbar-row hidden" id="room-tools">
+      <button class="btn-sm" id="btn-clear-view">화면 정리</button>
+      <button class="btn-sm hidden" id="btn-restore-view">되돌리기</button>
+    </div>
+    <div id="messages"></div>
+  </div>
+
+  <div class="composer hidden" id="composer">
+    <div class="composer-inner">
+      <div class="mode-bar" id="mode-bar">
+        <button class="pill-btn active" id="mode-single">💬 1회 질문</button>
+        <button class="pill-btn" id="mode-meeting">🤝 자동 회의</button>
+        <div class="turn-pills hidden" id="turn-pills">
+          <button class="pill-btn active" data-turns="4">4턴</button>
+          <button class="pill-btn" data-turns="6">6턴</button>
+          <button class="pill-btn" data-turns="8">8턴</button>
+        </div>
+      </div>
+      <div class="input-row">
+        <textarea id="msg-input" placeholder="지시할 내용이나 회의 주제를 입력하세요"></textarea>
+        <button class="send-btn" id="btn-send">전송</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CFG = window.AI_OFFICE_CONFIG || {};
+const BASE = (CFG.RELAY_BASE_URL || "").replace(/\/$/, "");
+let currentTab = "directive";
+let meetingOn = false;
+let meetingTurns = 4;
+let hiddenBefore = sessionStorage.getItem("ai_office_hide_before") || "";
+let pollTimer = null;
+
+function getToken() { return sessionStorage.getItem("ai_office_token") || ""; }
+function setToken(t, email) {
+  sessionStorage.setItem("ai_office_token", t);
+  sessionStorage.setItem("ai_office_email", email || "");
+}
+function logout() {
+  sessionStorage.removeItem("ai_office_token");
+  sessionStorage.removeItem("ai_office_email");
+  if (pollTimer) clearInterval(pollTimer);
+  location.reload();
+}
+
+async function api(path, opts = {}) {
+  const token = getToken();
+  const res = await fetch(BASE + path, {
+    ...opts,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+      ...(opts.headers || {})
+    }
+  });
+  if (res.status === 401) { logout(); throw new Error("401"); }
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+function cleanMessage(raw, turnIndex) {
+  let txt = String(raw || "");
+  if (turnIndex === 1) {
+    txt = txt.replace(/^\[자동 회의 \d+\/\d+\]\s*주제:\s*/i, "");
+  }
+  return txt;
+}
+
+function fmtTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+}
+
+async function loadFeed() {
+  try {
+    const data = await api("/api/agent-chat/feed");
+    const items = data.items || [];
+    document.getElementById("sync-status").textContent =
+      "마지막 확인: " + new Date().toLocaleTimeString("ko-KR");
+
+    // Auto ack done items shown in directive
+    const toAck = items.filter(x => x.status === "done" && !x.acked).map(x => x.id);
+    if (toAck.length) {
+      api("/api/muse-chat/replies/ack", { method: "POST", body: JSON.stringify({ ids: toAck }) }).catch(() => {});
+    }
+
+    const filtered = items.filter(x => {
+      if (currentTab === "directive") return x.source === "web";
+      if (hiddenBefore && x.created_at <= hiddenBefore) return false;
+      return true;
+    });
+
+    const box = document.getElementById("messages");
+    box.innerHTML = filtered.map(x => {
+      let html = "";
+      const isUser = x.turn_index === 1;
+      if (isUser) {
+        html += `
+          <div class="bubble-row me">
+            <div class="sender">나</div>
+            <div class="bubble">${escapeHtml(cleanMessage(x.message, x.turn_index))}</div>
+            <div class="time">${fmtTime(x.created_at)}</div>
+          </div>`;
+      } else {
+        const nextWho = x.source === "pickle" ? "피클AI에게 전달" : "메타 뮤즈에게 전달";
+        html += `<div class="relay-chip">🤝 회의 ${x.turn_index}/${x.max_turns} · ${nextWho}</div>`;
+      }
+
+      if (x.status === "done" && x.reply) {
+        const isPickle = x.source === "pickle";
+        const cls = isPickle ? "pickle" : "muse";
+        const name = isPickle ? "🥒 피클 AI" : "🎧 메타 뮤즈";
+        const badge = x.max_turns > 1 ? `<span class="turn-pill">회의 ${x.turn_index}/${x.max_turns}</span>` : "";
+        html += `
+          <div class="bubble-row ${cls}">
+            <div class="sender">${name} ${badge}</div>
+            <div class="bubble">${escapeHtml(x.reply)}</div>
+            <div class="time">${fmtTime(x.replied_at)}</div>
+          </div>`;
+      } else if (x.status === "pending") {
+        const waitWho = x.source === "pickle" ? "피클 AI(5분 주기)" : "메타 뮤즈(60초 주기)";
+        html += `<div class="relay-chip">⏳ ${waitWho} 답변 대기 중...</div>`;
+      }
+      return `<div class="msg-group">${html}</div>`;
+    }).join("");
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function enterApp() {
+  document.getElementById("login-gate").classList.add("hidden");
+  document.getElementById("tabs").classList.remove("hidden");
+  document.getElementById("feed-wrap").classList.remove("hidden");
+  document.getElementById("composer").classList.remove("hidden");
+  document.getElementById("btn-logout").classList.remove("hidden");
+  document.getElementById("user-email").textContent = sessionStorage.getItem("ai_office_email") || "";
+  loadFeed();
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(loadFeed, currentTab === "directive" ? 25000 : 28000);
+}
+
+window.onload = () => {
+  if (getToken()) { enterApp(); return; }
+  if (window.google && google.accounts && google.accounts.id) {
+    google.accounts.id.initialize({
+      client_id: CFG.GOOGLE_CLIENT_ID,
+      callback: async (resp) => {
+        try {
+          const r = await fetch(BASE + "/api/auth/google", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id_token: resp.credential })
+          });
+          if (!r.ok) throw new Error("허용되지 않은 계정이거나 인증 실패");
+          const data = await r.json();
+          setToken(data.token, data.email);
+          enterApp();
+        } catch (err) {
+          document.getElementById("login-err").textContent = err.message;
+        }
+      }
+    });
+    google.accounts.id.renderButton(document.getElementById("g_id_signin"), { theme: "outline", size: "large" });
+  }
+};
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentTab = btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("room-tools").classList.toggle("hidden", currentTab !== "room");
+    loadFeed();
+  });
+});
+
+document.getElementById("mode-single").addEventListener("click", () => {
+  meetingOn = false;
+  document.getElementById("mode-single").classList.add("active");
+  document.getElementById("mode-meeting").classList.remove("active");
+  document.getElementById("turn-pills").classList.add("hidden");
+});
+document.getElementById("mode-meeting").addEventListener("click", () => {
+  meetingOn = true;
+  document.getElementById("mode-meeting").classList.add("active");
+  document.getElementById("mode-single").classList.remove("active");
+  document.getElementById("turn-pills").classList.remove("hidden");
+});
+document.querySelectorAll("#turn-pills .pill-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    meetingTurns = Number(btn.dataset.turns);
+    document.querySelectorAll("#turn-pills .pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+  });
+});
+
+document.getElementById("btn-send").addEventListener("click", async () => {
+  const input = document.getElementById("msg-input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  const turns = (currentTab === "room" && meetingOn) ? meetingTurns : 1;
+  const source = currentTab === "room" ? "agent-room" : "web";
+  await api("/api/muse-chat/send", {
+    method: "POST",
+    body: JSON.stringify({ message: text, source, meeting_turns: turns })
+  });
+  loadFeed();
+});
+
+document.getElementById("btn-logout").addEventListener("click", logout);
+document.getElementById("btn-clear-view").addEventListener("click", () => {
+  hiddenBefore = new Date().toISOString();
+  sessionStorage.setItem("ai_office_hide_before", hiddenBefore);
+  document.getElementById("btn-restore-view").classList.remove("hidden");
+  loadFeed();
+});
+document.getElementById("btn-restore-view").addEventListener("click", () => {
+  hiddenBefore = "";
+  sessionStorage.removeItem("ai_office_hide_before");
+  document.getElementById("btn-restore-view").classList.add("hidden");
+  loadFeed();
+});
+</script>
+</body>
+</html>
